@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { getTodos, getWeekSummary } from "../actions";
+import DateNavigator from "./DateNavigator";
 import FilterTabs from "./FilterTabs";
 import SearchBar from "./SearchBar";
 import TodoListClient from "./TodoListClient";
@@ -36,13 +36,25 @@ export default async function TodosPage({ searchParams }: PageProps) {
 
   const { from, to, dates } = getWeekRange(date);
 
+  // 전날/다음날 계산 (DateNavigator용)
+  const prevDate = new Date(`${date}T00:00:00`);
+  prevDate.setDate(prevDate.getDate() - 1);
+  const nextDate = new Date(`${date}T00:00:00`);
+  nextDate.setDate(nextDate.getDate() + 1);
+
   const [todos, summary] = await Promise.all([
     getTodos(date, params.filter, params.search),
     getWeekSummary(from, to),
   ]);
 
   return (
-    <main className="max-w-2xl mx-auto px-4 py-6">
+    <main className="max-w-2xl mx-auto px-4 py-8">
+      {/* 페이지 헤더 */}
+      <div className="mb-6">
+        <h1 className="text-3xl font-bold text-gray-800">Todo</h1>
+        <p className="text-sm text-gray-500 mt-1">날짜별로 할 일을 관리하세요</p>
+      </div>
+
       {/* filter·search를 전달해 날짜 이동 시 현재 상태 유지 (OP-003) */}
       <WeekCalendar
         dates={dates}
@@ -52,15 +64,14 @@ export default async function TodosPage({ searchParams }: PageProps) {
         currentSearch={params.search}
       />
 
-      <div className="flex items-center justify-between mt-6 mb-3">
-        <h1 className="text-lg font-semibold text-gray-800">{date}</h1>
-        <Link
-          href={`/todos/new?date=${date}`}
-          className="px-4 py-2 bg-blue-500 text-white text-sm rounded-lg hover:bg-blue-600 transition-colors"
-        >
-          + 새 할 일
-        </Link>
-      </div>
+      {/* 날짜 네비게이터 — 한국어 날짜 + 전날/다음날 + 새 할 일 버튼 */}
+      <DateNavigator
+        date={date}
+        prevDate={prevDate.toISOString().slice(0, 10)}
+        nextDate={nextDate.toISOString().slice(0, 10)}
+        currentFilter={params.filter}
+        currentSearch={params.search}
+      />
 
       {/* [도전] 검색창 — debounce 후 URL ?search= 갱신, Server Component 재렌더 */}
       <SearchBar />

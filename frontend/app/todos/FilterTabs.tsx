@@ -8,7 +8,7 @@ import Link from "next/link";
 
 const TABS = [
   { label: "전체", value: "all" },
-  { label: "미완료", value: "active" },
+  { label: "진행 중", value: "active" },
   { label: "완료", value: "completed" },
 ] as const;
 
@@ -24,7 +24,7 @@ export default function FilterTabs({ selectedDate, currentFilter, currentSearch 
   const active: FilterValue = (currentFilter as FilterValue) ?? "all";
 
   return (
-    <div className="flex gap-1">
+    <div className="flex gap-1 bg-gray-100 rounded-lg p-1 mb-3">
       {TABS.map(({ label, value }) => {
         const p = new URLSearchParams({ date: selectedDate });
         if (value !== "all") p.set("filter", value);
@@ -35,10 +35,10 @@ export default function FilterTabs({ selectedDate, currentFilter, currentSearch 
           <Link
             key={value}
             href={href}
-            className={`px-3 py-1 text-xs rounded-full transition-colors ${
+            className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-colors text-center ${
               active === value
-                ? "bg-blue-500 text-white"
-                : "text-gray-600 hover:bg-gray-100"
+                ? "bg-white text-blue-600 shadow-sm"
+                : "text-gray-500 hover:text-gray-700"
             }`}
           >
             {label}

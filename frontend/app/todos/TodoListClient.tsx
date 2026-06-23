@@ -87,39 +87,40 @@ export default function TodoListClient({ initialTodos, selectedDate }: TodoListC
   return (
     <>
       {toastMsg && <Toast message={toastMsg} onClose={() => setToastMsg(null)} />}
-      <ul className="space-y-2">
+      <ul className="flex flex-col gap-2">
         {optimisticTodos.map((todo) => (
           <li
             key={todo.id}
-            className="flex items-center gap-3 p-3 bg-white border rounded-lg shadow-sm"
+            className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 rounded-lg hover:border-gray-300 transition-colors"
           >
-            <button
-              type="button"
-              onClick={() => handleToggle(todo)}
-              className={`w-5 h-5 rounded-full border-2 shrink-0 transition-colors ${
-                todo.completed
-                  ? "bg-blue-500 border-blue-500"
-                  : "border-gray-300 hover:border-blue-400"
-              }`}
-              aria-label={todo.completed ? "완료 취소" : "완료"}
-            />
             <span
               className={`flex-1 text-sm ${
-                todo.completed ? "line-through text-gray-400" : "text-gray-800"
+                todo.completed ? "line-through text-gray-400" : "text-gray-700"
               }`}
             >
               {todo.content}
             </span>
+            <button
+              type="button"
+              onClick={() => handleToggle(todo)}
+              className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${
+                todo.completed
+                  ? "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                  : "bg-green-100 text-green-700 hover:bg-green-200"
+              }`}
+            >
+              {todo.completed ? "취소" : "완료"}
+            </button>
             <Link
               href={`/todos/${todo.id}?date=${selectedDate}`}
-              className="text-xs text-gray-500 hover:text-blue-500 transition-colors"
+              className="px-2.5 py-1 text-xs font-medium rounded bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
             >
               수정
             </Link>
             <button
               type="button"
               onClick={() => handleDelete(todo.id)}
-              className="text-xs text-red-400 hover:text-red-600 transition-colors"
+              className="px-2.5 py-1 text-xs font-medium rounded bg-red-50 text-red-500 hover:bg-red-100 transition-colors"
             >
               삭제
             </button>
