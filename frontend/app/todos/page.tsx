@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTodos, getWeekSummary } from "../actions";
+import FilterTabs from "./FilterTabs";
 import TodoListClient from "./TodoListClient";
 import WeekCalendar from "./WeekCalendar";
 
@@ -41,9 +42,10 @@ export default async function TodosPage({ searchParams }: PageProps) {
 
   return (
     <main className="max-w-2xl mx-auto px-4 py-6">
-      <WeekCalendar dates={dates} summary={summary} selectedDate={date} />
+      {/* filter를 전달해 날짜 이동 시 현재 필터 유지 (OP-003) */}
+      <WeekCalendar dates={dates} summary={summary} selectedDate={date} currentFilter={params.filter} />
 
-      <div className="flex items-center justify-between mt-6 mb-4">
+      <div className="flex items-center justify-between mt-6 mb-3">
         <h1 className="text-lg font-semibold text-gray-800">{date}</h1>
         <Link
           href={`/todos/new?date=${date}`}
@@ -53,7 +55,12 @@ export default async function TodosPage({ searchParams }: PageProps) {
         </Link>
       </div>
 
-      <TodoListClient initialTodos={todos} selectedDate={date} />
+      {/* [도전] 상태 필터 탭 — <Link>로 URL searchParams 변경 */}
+      <FilterTabs selectedDate={date} currentFilter={params.filter} />
+
+      <div className="mt-3">
+        <TodoListClient initialTodos={todos} selectedDate={date} />
+      </div>
     </main>
   );
 }

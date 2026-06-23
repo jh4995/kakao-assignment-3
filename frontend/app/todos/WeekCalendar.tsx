@@ -13,9 +13,10 @@ interface WeekCalendarProps {
   dates: string[]; // 일요일부터 토요일까지 7개 YYYY-MM-DD
   summary: TodoDateCount[];
   selectedDate: string;
+  currentFilter?: string; // 날짜 이동 시 현재 필터 유지 (OP-003)
 }
 
-export default function WeekCalendar({ dates, summary, selectedDate }: WeekCalendarProps) {
+export default function WeekCalendar({ dates, summary, selectedDate, currentFilter }: WeekCalendarProps) {
   const countMap = new Map(summary.map((s) => [s.date, s.count]));
 
   return (
@@ -24,11 +25,15 @@ export default function WeekCalendar({ dates, summary, selectedDate }: WeekCalen
         const count = countMap.get(date) ?? 0;
         const isSelected = date === selectedDate;
         const day = date.slice(8); // DD
+        // 날짜 클릭 시 현재 filter를 유지해 기존 필터 상태 보존
+        const href = currentFilter && currentFilter !== "all"
+          ? `/todos?date=${date}&filter=${currentFilter}`
+          : `/todos?date=${date}`;
 
         return (
           <Link
             key={date}
-            href={`/todos?date=${date}`}
+            href={href}
             className={`flex flex-col items-center py-2 rounded-lg text-sm transition-colors ${
               isSelected
                 ? "bg-blue-500 text-white"
