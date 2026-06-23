@@ -9,6 +9,11 @@ import WeekCalendar from "./WeekCalendar";
 // searchParams로 date를 받아 actions.ts에서 데이터 fetch 후 Client 컴포넌트에 props 전달.
 // 데이터 fetch는 여기서만. 클라이언트는 렌더·인터랙션만 담당.
 
+// toISOString()은 UTC 변환으로 UTC+ 타임존에서 날짜가 하루 밀림 → 로컬 날짜로 직접 포맷
+function toLocalDateStr(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 function getWeekRange(dateStr: string): { from: string; to: string; dates: string[] } {
   // 로컬 자정 기준으로 파싱해 타임존 오프셋 문제 방지
   const date = new Date(`${dateStr}T00:00:00`);
@@ -18,7 +23,7 @@ function getWeekRange(dateStr: string): { from: string; to: string; dates: strin
   const dates = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(sunday);
     d.setDate(sunday.getDate() + i);
-    return d.toISOString().slice(0, 10);
+    return toLocalDateStr(d);
   });
 
   return { from: dates[0], to: dates[6], dates };
@@ -31,7 +36,7 @@ interface PageProps {
 
 export default async function TodosPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = toLocalDateStr(new Date());
   const date = params.date ?? today;
 
   const { from, to, dates } = getWeekRange(date);
@@ -67,8 +72,8 @@ export default async function TodosPage({ searchParams }: PageProps) {
       {/* 날짜 네비게이터 — 한국어 날짜 + 전날/다음날 + 새 할 일 버튼 */}
       <DateNavigator
         date={date}
-        prevDate={prevDate.toISOString().slice(0, 10)}
-        nextDate={nextDate.toISOString().slice(0, 10)}
+        prevDate={toLocalDateStr(prevDate)}
+        nextDate={toLocalDateStr(nextDate)}
         currentFilter={params.filter}
         currentSearch={params.search}
       />

@@ -32,9 +32,14 @@ interface WeekCalendarProps {
   currentSearch?: string; // 날짜 이동 시 현재 검색어 유지
 }
 
+// toISOString()은 UTC 변환으로 UTC+ 타임존에서 날짜가 하루 밀림 → 로컬 날짜로 직접 포맷
+function toLocalDateStr(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 export default function WeekCalendar({ dates, summary, selectedDate, currentFilter, currentSearch }: WeekCalendarProps) {
   const countMap = new Map(summary.map((s) => [s.date, s.count]));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = toLocalDateStr(new Date());
 
   function buildHref(date: string): string {
     const p = new URLSearchParams({ date });
@@ -43,13 +48,13 @@ export default function WeekCalendar({ dates, summary, selectedDate, currentFilt
     return `/todos?${p.toString()}`;
   }
 
-  // 이전/다음 주 첫날 계산
+  // 이전/다음 주 첫날 계산 (toLocalDateStr로 UTC 밀림 방지)
   const prevWeek = new Date(`${dates[0]}T00:00:00`);
   prevWeek.setDate(prevWeek.getDate() - 7);
   const nextWeek = new Date(`${dates[6]}T00:00:00`);
   nextWeek.setDate(nextWeek.getDate() + 1);
-  const prevWeekHref = buildHref(prevWeek.toISOString().slice(0, 10));
-  const nextWeekHref = buildHref(nextWeek.toISOString().slice(0, 10));
+  const prevWeekHref = buildHref(toLocalDateStr(prevWeek));
+  const nextWeekHref = buildHref(toLocalDateStr(nextWeek));
 
   return (
     <div className="mb-4 bg-white border border-gray-200 rounded-xl p-3 shadow-sm">
