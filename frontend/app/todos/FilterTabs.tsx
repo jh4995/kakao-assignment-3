@@ -17,18 +17,19 @@ type FilterValue = (typeof TABS)[number]["value"];
 interface FilterTabsProps {
   selectedDate: string;
   currentFilter?: string;
+  currentSearch?: string; // 필터 변경 시 검색어 유지
 }
 
-export default function FilterTabs({ selectedDate, currentFilter }: FilterTabsProps) {
+export default function FilterTabs({ selectedDate, currentFilter, currentSearch }: FilterTabsProps) {
   const active: FilterValue = (currentFilter as FilterValue) ?? "all";
 
   return (
     <div className="flex gap-1">
       {TABS.map(({ label, value }) => {
-        const href =
-          value === "all"
-            ? `/todos?date=${selectedDate}`
-            : `/todos?date=${selectedDate}&filter=${value}`;
+        const p = new URLSearchParams({ date: selectedDate });
+        if (value !== "all") p.set("filter", value);
+        if (currentSearch) p.set("search", currentSearch);
+        const href = `/todos?${p.toString()}`;
 
         return (
           <Link
