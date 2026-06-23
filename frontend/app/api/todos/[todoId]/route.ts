@@ -3,8 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 // architecture.md §6: route.ts 역할 — HTTP 프록시 (수정·삭제 담당).
 // BACKEND_URL이 서버에만 존재 → 브라우저 노출 없음 (위험 4곳).
 // route.ts vs actions.ts 결정: 변경(PUT·DELETE) = route.ts (위험 2곳)
-// BACKEND_URL 하드코딩은 Commit 7(환경변수)에서 분리.
-const BACKEND_URL = "http://localhost:8000";
+// architecture.md §9: BACKEND_URL — 접두사 없음, 서버 번들 전용 (위험 4곳: 브라우저 비노출).
+const BACKEND_URL = process.env.BACKEND_URL!;
 
 // Next.js 15: Route Handler params도 Promise
 type Context = { params: Promise<{ todoId: string }> };

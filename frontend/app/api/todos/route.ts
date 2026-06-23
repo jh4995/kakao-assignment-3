@@ -6,8 +6,8 @@ import { NextRequest, NextResponse } from "next/server";
 //   2) 같은 출처 /api 경유로 CORS 우회
 //   3) 이후 인증·로깅 끼울 자리
 // route.ts vs actions.ts 결정: 변경(POST) = route.ts (위험 2곳)
-// BACKEND_URL 하드코딩은 Commit 7(환경변수)에서 분리.
-const BACKEND_URL = "http://localhost:8000";
+// architecture.md §9: BACKEND_URL — 접두사 없음, 서버 번들 전용 (위험 4곳: 브라우저 비노출).
+const BACKEND_URL = process.env.BACKEND_URL!;
 
 export async function POST(req: NextRequest) {
   const body = await req.json();

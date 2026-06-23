@@ -3,8 +3,8 @@ import { TodoResponse, TodoDateCount } from "./lib/types";
 // architecture.md §6: 읽기는 actions.ts에서 native fetch로 BACKEND_URL 직접 호출.
 // route.ts vs actions.ts 결정: 읽기 = actions.ts (Server Component에서 import 후 await).
 // Axios가 아닌 native fetch 사용 — Next.js가 확장한 Server Component 관용.
-// BACKEND_URL 하드코딩은 Commit 7(환경변수)에서 분리.
-const BACKEND_URL = "http://localhost:8000";
+// architecture.md §9: BACKEND_URL — 접두사 없음, 서버 번들 전용 (위험 4곳: 브라우저 비노출).
+const BACKEND_URL = process.env.BACKEND_URL!;
 
 export async function getTodos(
   date: string,
