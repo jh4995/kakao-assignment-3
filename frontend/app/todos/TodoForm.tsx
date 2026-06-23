@@ -2,10 +2,12 @@
 
 // architecture.md §4: Client Component — 입력·클릭 인터랙션 필요 (위험 1곳).
 // 검증 경계: 클라는 경고만(막지 않음), 서버 Pydantic이 최종 거절(422) (data-model.md §4).
-// Axios 전송은 Commit 6에서 연결. 이 커밋은 UI·검증 구조만.
+// architecture.md §5 변경 ②: Axios → /api/todos(route.ts) → 성공 시 /todos 이동, 실패 시 페이지 유지.
+// route.ts vs actions.ts 결정: 변경(POST/PUT) = Axios → /api (위험 2곳).
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import axios from "axios";
 import { CONTENT_MAX_LENGTH } from "../lib/constants";
 
 interface TodoFormProps {
@@ -41,11 +43,38 @@ export default function TodoForm({
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
     setServerError(null);
+    setIsSubmitting(true);
 
-    // Commit 6에서 Axios POST/PUT 연결.
-    // 성공 시: router.push(`/todos?date=${date}`)
-    // 실패 시: setServerError(메시지) — 페이지 유지
-    console.log("submit (연결 예정):", { mode, content, date, todoId });
+    try {
+      if (mode === "create") {
+        // POST /api/todos → route.ts → FastAPI POST /todos
+        await axios.post("/api/todos", { content, date });
+      } else {
+        // PUT /api/todos/{id} → route.ts → FastAPI PUT /todos/{id}
+        await axios.put(`/api/todos/${todoId}`, { content });
+      }
+      // 성공: /todos 이동 (이동한 목록 페이지가 최신 데이터 fetch)
+      router.push(`/todos?date=${date}`);
+    } catch (err) {
+      // 실패: 페이지 유지 + 에러 메시지 표시 (architecture.md §5 변경 ②)
+      if (axios.isAxiosError(err)) {
+        if (err.response?.status === 422) {
+          // VL: Pydantic 검증 실패 — detail 메시지 표시
+          const detail = err.response.data?.detail;
+          setServerError(
+            Array.isArray(detail)
+              ? detail.map((d: { msg: string }) => d.msg).join(", ")
+              : "입력값을 확인해주세요. (422)"
+          );
+        } else {
+          setServerError("저장에 실패했습니다. 다시 시도해주세요.");
+        }
+      } else {
+        setServerError("알 수 없는 오류가 발생했습니다.");
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
